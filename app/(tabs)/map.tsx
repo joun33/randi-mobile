@@ -99,7 +99,10 @@ function buildMapHtml(loads: Load[]): string {
 
 export default function MapScreen() {
   const { data, loading } = useData(60000);
-  const loads = data?.recent_activity ?? [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const loads = (data?.recent_activity ?? []).filter(l =>
+    l.scheduled_pickup ? new Date(l.scheduled_pickup) <= today : true
+  );
   const html  = useMemo(() => buildMapHtml(loads), [loads]);
 
   if (loading && loads.length === 0) {
